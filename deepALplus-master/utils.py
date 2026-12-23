@@ -36,9 +36,9 @@ def get_handler(name):
 		return SVHN_Handler
 	elif name == 'CIFAR10':
 		return CIFAR10_Handler
-	elif name == 'CIFAR10_imb':
+	elif name.startswith('CIFAR10_imb'):
 		return CIFAR10_Handler
-	elif name == 'CIFAR100_imb':
+	elif name.startswith('CIFAR100_imb'):
 		return CIFAR10_Handler
 	elif name == 'CIFAR100_over':
 		return CIFAR10_Handler
@@ -74,7 +74,7 @@ def get_handler_joint(name):
 		return SVHN_Handler_joint
 	elif name == 'CIFAR10':
 		return CIFAR10_Handler_joint
-	elif name == 'CIFAR10_imb':
+	elif name.startswith('CIFAR10_imb'):
 		return CIFAR10_Handler_joint
 	elif name == 'CIFAR100':
 		return CIFAR10_Handler_joint
@@ -108,12 +108,12 @@ def get_dataset(name, args_task):
 		return get_SVHN(get_handler(name), args_task)
 	elif name == 'CIFAR10':
 		return get_CIFAR10(get_handler(name), args_task)
-	elif name == 'CIFAR10_imb':
-		return get_CIFAR10_imb(get_handler(name), args_task)
+	elif name.startswith('CIFAR10_imb'):
+		return get_CIFAR10_imb(get_handler(name), args_task, float(name.split('_imb')[1] or 10))
 	elif name == 'CIFAR100':
 		return get_CIFAR100(get_handler(name), args_task)
-	elif name == 'CIFAR100_imb':
-		return get_CIFAR100_imbalanced(get_handler(name), args_task)
+	elif name.startswith('CIFAR100_imb'):
+		return get_CIFAR100_imbalanced(get_handler(name), args_task, float(name.split('_imb')[1] or 10))
 	elif name == 'CIFAR100_over':
 		return get_CIFAR100_overlapping_classes(get_handler(name), args_task)
 	elif name == 'TinyImageNet':
@@ -148,11 +148,11 @@ def get_net(name, args_task, device):
 		return Net(CIFAR10_Net, args_task, device)
 	elif name == 'CIFAR10':
 		return Net(CIFAR10_Net, args_task, device)
-	elif name == 'CIFAR10_imb':
+	elif name.startswith('CIFAR10_imb'):
 		return Net(CIFAR10_Net, args_task, device)
 	elif name == 'CIFAR100':
 		return Net(CIFAR10_Net, args_task, device)
-	elif name == 'CIFAR100_imb':
+	elif name.startswith('CIFAR100_imb'):
 		return Net(CIFAR10_Net, args_task, device)
 	elif name == 'TinyImageNet':
 		return Net(CIFAR10_Net, args_task, device)
@@ -185,11 +185,11 @@ def get_net_lpl(name, args_task, device):
 		return Net_LPL(CIFAR10_Net_LPL, args_task, device, loss_net)
 	elif name == 'CIFAR10':
 		return Net_LPL(CIFAR10_Net_LPL, args_task, device, loss_net)
-	elif name == 'CIFAR10_imb':
+	elif name.startswith('CIFAR10_imb'):
 		return Net_LPL(CIFAR10_Net_LPL, args_task, device, loss_net)
 	elif name == 'CIFAR100':
 		return Net_LPL(CIFAR10_Net_LPL, args_task, device, loss_net)
-	elif name == 'CIFAR100_imb':
+	elif name.startswith('CIFAR100_imb'):
 		return Net_LPL(CIFAR10_Net_LPL, args_task, device, loss_net)
 	elif name == 'TinyImageNet':
 		return Net_LPL(CIFAR10_Net_LPL, args_task, device, loss_net)
@@ -223,11 +223,11 @@ def get_net_waal(name, args_task, device):
 		return Net_WAAL(MNIST_Net_WAAL, args_task, device, MNIST_Net_WAAL, CLF_WAAL, Discriminator, handler_joint)
 	elif name == 'CIFAR10':
 		return Net_WAAL(CIFAR10_Net_WAAL, args_task, device, CIFAR10_Net_WAAL, CLF_WAAL, Discriminator, handler_joint)
-	elif name == 'CIFAR10_imb':
+	elif name.startswith('CIFAR10_imb'):
 		return Net_WAAL(CIFAR10_Net_WAAL, args_task, device, CIFAR10_Net_WAAL, CLF_WAAL, Discriminator, handler_joint)
 	elif name == 'CIFAR100':
 		return Net_WAAL(CIFAR10_Net_WAAL, args_task, device, CIFAR10_Net_WAAL, CLF_WAAL, Discriminator, handler_joint)
-	elif name == 'CIFAR100_imb':
+	elif name.startswith('CIFAR100_imb'):
 		return Net_WAAL(CIFAR10_Net_WAAL, args_task, device, CIFAR10_Net_WAAL, CLF_WAAL, Discriminator, handler_joint)
 	elif name == 'TinyImageNet':
 		return Net_WAAL(CIFAR10_Net_WAAL, args_task, device, CIFAR10_Net_WAAL, CLF_WAAL, Discriminator, handler_joint)

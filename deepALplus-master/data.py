@@ -181,14 +181,15 @@ def get_CIFAR10(handler, args_task):
     data_test = datasets.CIFAR10('./data/CIFAR10', train=False, download=True)
     return Data(data_train.data, torch.LongTensor(data_train.targets), data_test.data, torch.LongTensor(data_test.targets), handler, args_task)
 
-def get_CIFAR10_imb(handler, args_task):
+def get_CIFAR10_imb(handler, args_task, imb_ratio=10):
+    # imb_ratio = largest / smallest class size; 10 gives the original [0.1, 0.2, ..., 1.0]
     data_train = datasets.CIFAR10('./data/CIFAR10', train=True, download=True)
     data_test = datasets.CIFAR10('./data/CIFAR10', train=False, download=True)
     X_tr = data_train.data
     Y_tr = torch.from_numpy(np.array(data_train.targets)).long()
     X_te = data_test.data
     Y_te = torch.from_numpy(np.array(data_test.targets)).long()
-    ratio = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+    ratio = [round(r, 10) for r in np.linspace(1.0 / imb_ratio, 1.0, 10).tolist()]
     X_tr_imb = []
     Y_tr_imb = []
     random.seed(4666)
@@ -206,7 +207,9 @@ def get_CIFAR100(handler, args_task):
     data_test = datasets.CIFAR100('./data/CIFAR100', train=False, download=True)
     return Data(data_train.data, torch.LongTensor(data_train.targets), data_test.data, torch.LongTensor(data_test.targets), handler, args_task)
 
-def get_CIFAR100_imbalanced(handler, args_task):
+def get_CIFAR100_imbalanced(handler, args_task, imb_ratio=10):
+    # imb_ratio = largest / smallest class size; 10 gives the original imbalance_ratio = 0.1
+    random.seed(4666)  # same pool for every run and method
     # Load the CIFAR-100 dataset
     data_train = datasets.CIFAR100('./data/CIFAR100', train=True, download=True)
     data_test = datasets.CIFAR100('./data/CIFAR100', train=False, download=True)
@@ -218,7 +221,7 @@ def get_CIFAR100_imbalanced(handler, args_task):
 
     # Create an imbalanced dataset by reducing samples for some classes
     imbalanced_train_data = []
-    imbalance_ratio = 0.1
+    imbalance_ratio = 1.0 / imb_ratio
     for class_idx, samples in class_data.items():
         if class_idx % 2 == 0:
             # For even classes, reduce the number of samples according to the imbalance ratio

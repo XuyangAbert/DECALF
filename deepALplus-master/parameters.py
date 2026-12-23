@@ -230,5 +230,8 @@ args_pool = {'MNIST':
 				 'optimizer_args':{'lr': 0.001}}		
 			}
 
-
-
+# Other imbalance ratios, e.g. 'CIFAR10_imb5' = 5:1, 'CIFAR10_imb20' = 20:1.
+# 'CIFAR10_imb' and 'CIFAR100_imb' stay 10:1. Training settings are the same.
+for _d in ('CIFAR10_imb', 'CIFAR100_imb'):
+	for _r in (5, 20, 50, 100):
+		args_pool[_d + str(_r)] = dict(args_pool[_d], name=_d + str(_r))
