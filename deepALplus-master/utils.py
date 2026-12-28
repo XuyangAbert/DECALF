@@ -1,7 +1,7 @@
 from torchvision import transforms
 from handlers import MNIST_Handler, SVHN_Handler, CIFAR10_Handler, openml_Handler, MNIST_Handler_joint, SVHN_Handler_joint, CIFAR10_Handler_joint
 from data import get_MNIST, get_FashionMNIST, get_FashionMNIST_imb, get_EMNIST, get_SVHN, get_CIFAR10, get_CIFAR10_imb, get_CIFAR100,  \
-								get_TinyImageNet, get_openml, get_BreakHis, get_PneumoniaMNIST, get_waterbirds, get_CIFAR100_imbalanced, get_CIFAR100_overlapping_classes
+								get_TinyImageNet, get_openml, get_BreakHis, get_PneumoniaMNIST, get_waterbirds, get_CIFAR100_imbalanced, get_CIFAR100_overlapping_classes, get_MedMNIST, get_GTSRB
 from nets import Net, MNIST_Net, CIFAR10_Net, openml_Net, PneumoniaMNIST_Net, waterbirds_Net, get_net_vae
 from nets_lossprediction import Net_LPL, MNIST_Net_LPL, CIFAR10_Net_LPL, PneumoniaMNIST_Net_LPL, waterbirds_Net_LPL, get_lossnet
 from nets_waal import Net_WAAL, MNIST_Net_WAAL, CIFAR10_Net_WAAL, waterbirds_Net_WAAL, CLF_WAAL, Discriminator
@@ -41,6 +41,8 @@ def get_handler(name):
 	elif name.startswith('CIFAR100_imb'):
 		return CIFAR10_Handler
 	elif name == 'CIFAR100_over':
+		return CIFAR10_Handler
+	elif name in ('DermaMNIST', 'BloodMNIST', 'GTSRB'):
 		return CIFAR10_Handler
 	elif name == 'CIFAR100':
 		return CIFAR10_Handler
@@ -110,6 +112,10 @@ def get_dataset(name, args_task):
 		return get_CIFAR10(get_handler(name), args_task)
 	elif name.startswith('CIFAR10_imb'):
 		return get_CIFAR10_imb(get_handler(name), args_task, float(name.split('_imb')[1] or 10))
+	elif name in ('DermaMNIST', 'BloodMNIST'):
+		return get_MedMNIST(get_handler(name), args_task, name.lower())
+	elif name == 'GTSRB':
+		return get_GTSRB(get_handler(name), args_task)
 	elif name == 'CIFAR100':
 		return get_CIFAR100(get_handler(name), args_task)
 	elif name.startswith('CIFAR100_imb'):
@@ -149,6 +155,8 @@ def get_net(name, args_task, device):
 	elif name == 'CIFAR10':
 		return Net(CIFAR10_Net, args_task, device)
 	elif name.startswith('CIFAR10_imb'):
+		return Net(CIFAR10_Net, args_task, device)
+	elif name in ('DermaMNIST', 'BloodMNIST', 'GTSRB'):
 		return Net(CIFAR10_Net, args_task, device)
 	elif name == 'CIFAR100':
 		return Net(CIFAR10_Net, args_task, device)
