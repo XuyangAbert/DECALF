@@ -235,3 +235,14 @@ args_pool = {'MNIST':
 for _d in ('CIFAR10_imb', 'CIFAR100_imb'):
 	for _r in (5, 20, 50, 100):
 		args_pool[_d + str(_r)] = dict(args_pool[_d], name=_d + str(_r))
+
+# Naturally imbalanced datasets. Network, epochs, optimizer and batch size are the same as CIFAR10.
+_norm = transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5))
+_test = transforms.Compose([transforms.ToTensor(), _norm])
+for _d, _c in (('DermaMNIST', 7), ('BloodMNIST', 8)):
+	args_pool[_d] = dict(args_pool['CIFAR10'], name=_d, num_class=_c, transform=_test,
+		transform_train=transforms.Compose([transforms.RandomCrop(size=28, padding=4),
+			transforms.RandomHorizontalFlip(), transforms.ToTensor(), _norm]))
+# No horizontal flip for GTSRB, because flipping changes the meaning of some signs (e.g. keep left/right).
+args_pool['GTSRB'] = dict(args_pool['CIFAR10'], name='GTSRB', num_class=43, transform=_test,
+	transform_train=transforms.Compose([transforms.RandomCrop(size=32, padding=4), transforms.ToTensor(), _norm]))
