@@ -3,6 +3,7 @@ import torch
 import random
 import os
 from torchvision import datasets
+from torchvision.datasets.utils import download_url
 from PIL import Image
 import requests
 import zipfile
@@ -201,6 +202,48 @@ def get_CIFAR10_imb(handler, args_task, imb_ratio=10):
     X_tr_imb = np.array(X_tr_imb).astype(X_tr.dtype)
     Y_tr_imb = torch.LongTensor(np.array(Y_tr_imb)).type_as(Y_tr)
     return Data(X_tr_imb, Y_tr_imb, X_te, Y_te, handler, args_task)
+
+def get_MedMNIST(handler, args_task, name):
+    # Naturally imbalanced MedMNIST v2 datasets (28x28 RGB), official train and test splits.
+    # name: 'dermamnist' (7 classes) or 'bloodmnist' (8 classes). Downloaded automatically.
+    md5 = {'dermamnist': '0744692d530f8e62ec473284d019b0c7',
+           'bloodmnist': '7053d0359d879ad8a5505303e11de1dc'}
+    root = './data/MedMNIST'
+    path = os.path.join(root, name + '.npz')
+    if not os.path.exists(path):
+        download_url('https://zenodo.org/records/10519652/files/' + name + '.npz?download=1',
+                     root, filename=name + '.npz', md5=md5[name])
+    d = np.load(path)
+    Y_tr = torch.from_numpy(d['train_labels'].reshape(-1).astype(np.int64))
+    Y_te = torch.from_numpy(d['test_labels'].reshape(-1).astype(np.int64))
+    print_imbalance(name, Y_tr)
+    return Data(d['train_images'], Y_tr, d['test_images'], Y_te, handler, args_task)
+
+def get_GTSRB(handler, args_task, size=32):
+    # Naturally imbalanced traffic signs (43 classes), official train and test splits, resized to 32x32.
+    # Downloaded automatically; the resized images are cached so later runs load quickly.
+    root = './data/GTSRB'
+    cache = os.path.join(root, 'gtsrb_%d.npz' % size)
+    if not os.path.exists(cache):
+        out = {}
+        for split in ('train', 'test'):
+            raw = datasets.GTSRB(root, split=split, download=True)
+            X = np.zeros((len(raw), size, size, 3), dtype=np.uint8)
+            Y = np.zeros(len(raw), dtype=np.int64)
+            for i in range(len(raw)):
+                img, Y[i] = raw[i]
+                X[i] = np.array(img.resize((size, size), Image.BILINEAR))
+            out['X_' + split], out['Y_' + split] = X, Y
+        np.savez(cache, **out)
+    d = np.load(cache)
+    Y_tr = torch.from_numpy(d['Y_train'])
+    print_imbalance('GTSRB', Y_tr)
+    return Data(d['X_train'], Y_tr, d['X_test'], torch.from_numpy(d['Y_test']), handler, args_task)
+
+def print_imbalance(name, Y):
+    counts = np.bincount(Y.numpy())
+    print('%s: %d training images, %d classes, largest/smallest class = %d/%d (%.1f:1)'
+          % (name, len(Y), len(counts), counts.max(), counts.min(), counts.max() / counts.min()))
 
 def get_CIFAR100(handler, args_task):
     data_train = datasets.CIFAR100('./data/CIFAR100', train=True, download=True)
@@ -638,17 +681,3 @@ def get_waterbirds(handler, args_task):
     X_tr = np.array(X_tr)
     X_te = np.array(X_te)
     return Data(X_tr, Y_tr, X_te, Y_te, handler, args_task)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
