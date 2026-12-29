@@ -104,4 +104,5 @@ class ProbCover(Strategy):
         self.rel_features = self.all_features[self.relevant_indices]
         self.graph_df = self.construct_graph()
         query_idx, remain_idx = self.select_samples()
+        print(f'No of queried samples: '{len(np.unique(query_idx))})
         return query_idx
